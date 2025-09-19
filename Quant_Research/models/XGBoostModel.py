@@ -17,10 +17,10 @@ x_test = data_test.drop(['id', 'time'], axis=1)
 #     X, y, test_size=0.2, random_state=42)
 
 xgb_reg = xgboost.XGBRegressor(
-    n_estimators=150,
-    max_depth=6,
+    n_estimators=200,
+    max_depth=5,
     learning_rate=0.1,
-    subsample=0.8,
+    subsample=0.5,
     colsample_bytree=0.8,
     random_state=42,
     objective='reg:squarederror',
@@ -28,30 +28,36 @@ xgb_reg = xgboost.XGBRegressor(
 
 multi_reg = MultiOutputRegressor(xgb_reg)
 
-scorer = make_scorer(r2_score, greater_is_better=True)
+model = multi_reg.fit(x_train, y_train)
 
-param_grid = {
-    "estimator__n_estimators": [100, 1000],
-    "estimator__max_depth": [3, 10],
-    "estimator__learning_rate": [0.001, 0.1],
-    "estimator__subsample": [0, 1.0]
-}
+# scorer = make_scorer(r2_score, greater_is_better=True)
 
-grid_search = GridSearchCV(
-    multi_reg,
-    param_grid,
-    scoring=scorer,
-    cv=5,
-    n_jobs=-1,
-    verbose=1,
-    refit=True
-)
+# param_grid = {
+#     "estimator__n_estimators": [100, 1000],
+#     "estimator__max_depth": [3, 10],
+#     "estimator__learning_rate": [0.001, 0.1],
+#     "estimator__subsample": [0, 1.0]
+# }
 
-grid_search.fit(x_train, y_train)
+# grid_search = GridSearchCV(
+#     multi_reg,
+#     param_grid,
+#     scoring=scorer,
+#     cv=5,
+#     n_jobs=-1,
+#     verbose=1,
+#     refit=True
+# )
 
-print("Best params:", grid_search.best_params_)
+# grid_search.fit(x_train, y_train)
 
-model = grid_search.best_estimator_
+# print("Best params:", grid_search.best_params_)
+
+# model = grid_search.best_estimator_
+
+y_pred = model.predict(x_train)
+score = r2_score(y_train, y_pred)
+print(score)
 
 y_pred = model.predict(x_test)
 
