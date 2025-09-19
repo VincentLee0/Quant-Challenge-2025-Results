@@ -4,8 +4,14 @@ import xgboost as xgb
 from sklearn.metrics import r2_score
 import warnings
 
+<<<<<<< HEAD
 # turned of pandas warnings cause ts annoying
 warnings.simplefilter(action='ignore', category=pd.errors.PerformanceWarning)
+=======
+df = pd.read_csv("Quant_Research/data/train.csv")
+X = df.drop(["time", "Y1", "Y2"], axis=1)
+y = df[["Y1", "Y2"]]
+>>>>>>> 7d950df6ab1ac3564b92cc73d261319e143f2a80
 
 # add positional encoding cause google said it good
 def add_positional_encoding(df, periods=(8,16,32,64,128,512,1024)):
@@ -48,6 +54,7 @@ def process_data(val_fraction):
     train = pd.read_csv("../data/train.csv")
     test = pd.read_csv("../data/test.csv").drop(columns=["id"])
 
+<<<<<<< HEAD
     base_features = test.columns
 
     train["split"] = "train"
@@ -126,3 +133,8 @@ submission.to_csv(
     index=False,
     float_format="%.6f"
 )
+=======
+y_pred = model.predict(x_train)
+score = r2_score(y_train, y_pred)
+print(score)
+>>>>>>> 7d950df6ab1ac3564b92cc73d261319e143f2a80

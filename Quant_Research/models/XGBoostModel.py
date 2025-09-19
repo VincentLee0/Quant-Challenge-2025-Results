@@ -5,12 +5,12 @@ from sklearn.model_selection import train_test_split, GridSearchCV
 from sklearn.multioutput import MultiOutputRegressor
 import pandas as pd
 
-data_train = pd.read_csv("../data/train.csv")
+data_train = pd.read_csv("Quant_Research/data/train.csv")
 
 x_train = data_train.drop(['time', 'Y1', 'Y2'], axis=1)
 y_train = data_train[['Y1', 'Y2']]
 
-data_test = pd.read_csv("../data/test.csv")
+data_test = pd.read_csv("Quant_Research/data/test.csv")
 x_test = data_test.drop(['id', 'time'], axis=1)
 
 # x_train, x_test, y_train, y_test = train_test_split(
