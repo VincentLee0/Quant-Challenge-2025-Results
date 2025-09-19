@@ -5,14 +5,16 @@ from sklearn.model_selection import train_test_split, GridSearchCV
 from sklearn.multioutput import MultiOutputRegressor
 import pandas as pd
 
-data = pd.read_csv("../data/train.csv")
+data_train = pd.read_csv("../data/train.csv")
 
-X = data.drop(['time', 'Y1', 'Y2'], axis=1)
+x_train = data_train.drop(['time', 'Y1', 'Y2'], axis=1)
+y_train = data_train[['Y1', 'Y2']]
 
-y = data[['Y1', 'Y2']]
+data_test = pd.read_csv("../data/test.csv")
+x_test = data_test.drop(['id', 'time'], axis=1)
 
-x_train, x_test, y_train, y_test = train_test_split(
-    X, y, test_size=0.2, random_state=42)
+# x_train, x_test, y_train, y_test = train_test_split(
+#     X, y, test_size=0.2, random_state=42)
 
 xgb_reg = xgboost.XGBRegressor(
     n_estimators=150,
@@ -53,8 +55,14 @@ model = grid_search.best_estimator_
 
 y_pred = model.predict(x_test)
 
-r2 = r2_score(y_test, y_pred)
+ids = np.arange(1, y_pred.shape[0] + 1).reshape(-1, 1)
+out = np.hstack([ids, y_pred])
 
-print(r2)
-
-np.savetxt("XGBoostModelCSV.csv", y_pred, delimiter=",")
+np.savetxt(
+    "XGBoostModelCSV.csv",
+    out,
+    delimiter=",",
+    fmt=["%d", "%.10f", "%.10f"],
+    header="id,Y1,Y2",
+    comments=""
+)
