@@ -56,3 +56,5 @@ y_pred = model.predict(x_test)
 r2 = r2_score(y_test, y_pred)
 
 print(r2)
+
+np.savetxt("XGBoostModelCSV.csv", y_pred, delimiter=",")
