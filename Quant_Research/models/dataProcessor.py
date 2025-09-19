@@ -1,5 +1,6 @@
 import pandas as pd
 
+
 def divide_data(train=0.8, val=0.1):
     df = pd.read_csv("../data/train.csv")
 
