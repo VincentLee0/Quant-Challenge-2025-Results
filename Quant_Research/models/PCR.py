@@ -24,7 +24,7 @@ x_test = data_test.drop(['id','time'], axis = 1)
 pipeline = Pipeline([
     ("scaler", StandardScaler()),
     ("pca", PCA()),
-    ("reg"), MultiOutputRegressor(Ridge(random_state=RANDOM_STATE))
+    ("reg", MultiOutputRegressor(Ridge(random_state=RANDOM_STATE)))
 ])
 
 max_components = min(x_train.shape[1], 60) #limited max, can adjust if need be
@@ -72,11 +72,11 @@ print(f"Train R^2: {train_r2}")
 
 y_test_pred = model.predict(x_test)
 
-ids = np.arrange(1, y_test_pred.shape[0] + 1).reshape(-1, 1)
+ids = np.arange(1, y_test_pred.shape[0] + 1).reshape(-1, 1)
 out = np.hstack([ids, y_test_pred])
 
 np.savetxt(
-    "PCRModoelCSV.csv",
+    "PCRModelCSV.csv",
     out,
     delimiter=",",
     fmt=["%d", "%.10f", "%.10f"],
