@@ -8,9 +8,9 @@ from sklearn.metrics import r2_score
 from sklearn.preprocessing import StandardScaler
 from tqdm import tqdm
 
-TRAIN = "Quant_Research/data/train.csv"
-TEST = "Quant_Research/data/test.csv"
-OUT = "Quant_Research/data/Submission_ML.csv"
+TRAIN = "train.csv"
+TEST = "test.csv"
+OUT = "Submission_ML.csv"
 
 
 def create_lag_features(df, cols, lags):
