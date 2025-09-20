@@ -117,17 +117,21 @@ def train_predict():
     X_train, y_train, X_test = load_and_split_data_prediction(
         train_files=train_files, test_files=test_files)
 
+    print(1)
+
     model = ArimaModel(p=5, d=1, q=2)
     model.fit(y_train, exog_train=X_train)
 
+    print(2)
     predictions = model.predict(len(X_test), exog_pred=X_test)
-
+    print(3)
     test_df_ids = pd.read_csv(test_files)
     submission_df = pd.DataFrame({
         'id': test_df_ids['id'],
         'Y1': predictions[:, 0],
         'Y2': predictions[:, 1]
     })
+    print(4)
     submission_df.to_csv(
         "Quant_Research/data/submission_arima.csv", index=False)
 
