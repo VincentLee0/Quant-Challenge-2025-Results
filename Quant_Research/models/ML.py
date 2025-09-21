@@ -8,8 +8,8 @@ from sklearn.metrics import r2_score
 from sklearn.preprocessing import StandardScaler
 from tqdm import tqdm
 
-TRAIN = "train.csv"
-TEST = "test.csv"
+TRAIN = "Quant_Research/data/Train_proper.csv"
+TEST = "Quant_Research/data/Test_proper.csv"
 OUT = "Submission_ML.csv"
 
 
@@ -71,7 +71,9 @@ def train_model(model, train_loader, val_loader, epochs=50, lr=0.001, device="cp
         model.train()
         running_loss = 0.0
 
-        for xb, yb, in tqdm(train_loader, desc=f"Epoch {epoch+1}/{epoch}", leave=False):
+        for xb, yb, in tqdm(train_loader,
+                            desc=f"Epoch {epoch+1}/{epochs}",
+                            leave=False):
             xb, yb = xb.to(device), yb.to(device)
             optimizer.zero_grad()
             preds = model(xb)
@@ -80,22 +82,22 @@ def train_model(model, train_loader, val_loader, epochs=50, lr=0.001, device="cp
             optimizer.step()
             running_loss += loss.item()
 
-            model.eval()
-            val_loss = 0.0
-            with torch.no_grad():
-                for xb, yb in val_loader:
-                    xb, yb = xb.to(device), yb.to(device)
-                    val_loss += criterion(model(xb), yb).item()
-            val_loss /= len(val_loader)
+        model.eval()
+        val_loss = 0.0
+        with torch.no_grad():
+            for xb, yb in val_loader:
+                xb, yb = xb.to(device), yb.to(device)
+                val_loss += criterion(model(xb), yb).item()
+        val_loss /= len(val_loader)
 
-            if val_loss < best_val:
-                best_val = val_loss
-                best_state = model.state_dict()
+        if val_loss < best_val:
+            best_val = val_loss
+            best_state = model.state_dict()
 
-            print(f"Epoch {epoch+1}/{epoch} | "
-                  f"Train Loss: {running_loss/len(train_loader):.4f}"
-                  f" | Val Loss: {val_loss:.4f}"
-                  )
+        print(f"Epoch {epoch+1}/{epoch} | "
+              f"Train Loss: {running_loss/len(train_loader):.4f}"
+              f" | Val Loss: {val_loss:.4f}"
+              )
     model.load_state_dict(best_state)
     return model
 
@@ -111,7 +113,7 @@ def main():
         numeric = [c for c in ["Y1", "Y2"] if c in train.columns]
 
     train_f = create_lag_features(
-        train, numeric, lags=14).dropna().reset_index(drop=True)
+        train, numeric, lags=14).fillna(0).reset_index(drop=True)
     test_f = create_lag_features(
         test, numeric, lags=14).fillna(0).reset_index(drop=True)
 
