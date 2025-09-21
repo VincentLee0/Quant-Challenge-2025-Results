@@ -35,10 +35,22 @@ n_splits = 5
 tscv = TimeSeriesSplit(n_splits=n_splits)
 
 def avg_r2_scorer(y_true,y_pred):
-    r1 = r2_score(y_true[:,0], y_pred[:,0])
-    r2 = r2_score(y_true[:,1], y_pred[:,1])
-
-    return 0.5*(r1 + r2)
+    try:
+        y_true = np.asarray(y_true)
+        y_pred = np.asarray(y_pred)
+        if y_true.ndim == 1:
+            y_true = y_true.reshape(-1, 1)
+        if y_pred.ndim == 1:
+            y_pred = y_pred.reshape(-1, 1)
+        if y_true.shape != y_pred.shape:
+            return -1e6
+        r1 = r2_score(y_true[:,0], y_pred[:,0])
+        r2 = r2_score(y_true[:,1], y_pred[:,1])
+        if np.isnan(r1) or np.isnan(r2):
+            return -1e6
+        return 0.5*(r1 + r2)
+    except Exception:
+        return -1e6
 
 scorer = make_scorer(avg_r2_scorer, greater_is_better=True)
 
