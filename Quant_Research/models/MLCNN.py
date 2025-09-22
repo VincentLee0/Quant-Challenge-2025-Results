@@ -58,7 +58,7 @@ def build_windows(features, end_indces, window):
 n_total = len(train_feats_s)
 val_start_idx = int(n_total)*(1-VAL_RATIO)
 
-end_indices_all = np.arrange(n_total)
+end_indices_all = np.arange(n_total)
 train_end_indices = end_indices_all[WINDOW-1:val_start_idx]
 val_end_indices = end_indices_all[val_start_idx:n_total]
 
