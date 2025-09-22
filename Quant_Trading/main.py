@@ -78,8 +78,8 @@ class Strategy():
     trading_edge= 5
     position_size = 10
 
-    def __init__(self, backtester):
-        self.backtester = backtester
+    def __init__(self):#, backtester):
+        # self.backtester = backtester
         self.reset_state()
 
     def reset_state(self) -> None:
@@ -165,23 +165,20 @@ class Strategy():
             self.position -= quantity
         print(f"new posotion: {self.position} shares")
 
-    def on_game_event_update(self, event):
-                            
-                            
-                            
-                            #  event_type: str,
-                            #  home_away: str,
-                            #  home_score: int,
-                            #  away_score: int,
-                            #  player_name: Optional[str],
-                            #  substituted_player_name: Optional[str],
-                            #  shot_type: Optional[str],
-                            #  assist_player: Optional[str],
-                            #  rebound_type: Optional[str],
-                            #  coordinate_x: Optional[float],
-                            #  coordinate_y: Optional[float],
-                            #  time_seconds: Optional[float]
-                            #  ) -> None:
+    def on_game_event_update(self,
+                             event_type: str,
+                             home_away: str,
+                             home_score: int,
+                             away_score: int,
+                             player_name: Optional[str],
+                             substituted_player_name: Optional[str],
+                             shot_type: Optional[str],
+                             assist_player: Optional[str],
+                             rebound_type: Optional[str],
+                             coordinate_x: Optional[float],
+                             coordinate_y: Optional[float],
+                             time_seconds: Optional[float]
+                             ) -> None:
         """Called whenever a basketball game event occurs.
         Parameters
         ----------
@@ -207,11 +204,11 @@ class Strategy():
             Y coordinate of shot location in feet
         time_seconds (Optional)
             Game time remaining in seconds
-        """
-        event_type = event.get("event_type")
-        home_score = event.get("home_score")
-        away_score = event.get("away_score")
-        time_seconds = event.get("time_seconds")
+        # """
+        # event_type = event.get("event_type")
+        # home_score = event.get("home_score")
+        # away_score = event.get("away_score")
+        # time_seconds = event.get("time_seconds")
 
         print(f"{event_type} {home_score} - {away_score}")
 
@@ -229,75 +226,75 @@ class Strategy():
             self.updatetrade(home_score, away_score, time_seconds)
 
 
-class Backtester:
-    def __init__(self, game_data_path: str, initial_capital: float = 100000):
-        self.game_data_path = game_data_path
-        self.initial_capital = initial_capital
-        self.capital = initial_capital
-        self.strategy = Strategy(self)
-        self.trade_log = []
+# class Backtester:
+#     def __init__(self, game_data_path: str, initial_capital: float = 100000):
+#         self.game_data_path = game_data_path
+#         self.initial_capital = initial_capital
+#         self.capital = initial_capital
+#         self.strategy = Strategy(self)
+#         self.trade_log = []
 
-    def place_market_order(self, side: Side, ticker: Ticker, quantity: float):
-        fill_price = self.strategy.our_fair_price
+#     def place_market_order(self, side: Side, ticker: Ticker, quantity: float):
+#         fill_price = self.strategy.our_fair_price
 
-        if side == Side.BUY:
-            cost = fill_price * quantity
-            self.capital -= cost
-        else:
-            proceeds = fill_price * quantity
-            self.capital += proceeds
+#         if side == Side.BUY:
+#             cost = fill_price * quantity
+#             self.capital -= cost
+#         else:
+#             proceeds = fill_price * quantity
+#             self.capital += proceeds
 
-        print(
-            f"Trade Executied.....Side: {side.name}, Qty: {quantity}, Price ${fill_price:.2f}")
+#         print(
+#             f"Trade Executied.....Side: {side.name}, Qty: {quantity}, Price ${fill_price:.2f}")
 
-        self.trade_log.append({
-            "side": side.name,
-            "quantitiy": quantity,
-            "price": fill_price,
-            "capital_after_trade": self.capital
-        })
+#         self.trade_log.append({
+#             "side": side.name,
+#             "quantitiy": quantity,
+#             "price": fill_price,
+#             "capital_after_trade": self.capital
+#         })
 
-        self.strategy.on_account_update(
-            ticker, side, fill_price, quantity, self.capital)
-        self.strategy.on_trade_update(ticker, side, quantity, fill_price)
+#         self.strategy.on_account_update(
+#             ticker, side, fill_price, quantity, self.capital)
+#         self.strategy.on_trade_update(ticker, side, quantity, fill_price)
 
-    def run(self):
-        print(
-            f"Starting backtest with initial capital of ${self.initial_capital:,.2f}")
-        print(f"Loading game data from '{self.game_data_path}'...")
-        with open(self.game_data_path, "r") as f:
-            game_events: List[Dict[str, Any]] = json.load(f)
+#     def run(self):
+#         print(
+#             f"Starting backtest with initial capital of ${self.initial_capital:,.2f}")
+#         print(f"Loading game data from '{self.game_data_path}'...")
+#         with open(self.game_data_path, "r") as f:
+#             game_events: List[Dict[str, Any]] = json.load(f)
 
-        print(f"Processing {len(game_events)} game events")
+#         print(f"Processing {len(game_events)} game events")
 
-        for event in game_events:
-            self.strategy.on_game_event_update(event)
+#         for event in game_events:
+#             self.strategy.on_game_event_update(event)
 
-        final_event = game_events[-1]
-        home_win = final_event["home_score"] > final_event["away_score"]
-        payout_per_share = 100 if home_win else 0
+#         final_event = game_events[-1]
+#         home_win = final_event["home_score"] > final_event["away_score"]
+#         payout_per_share = 100 if home_win else 0
 
-        print("Backtest complete")
-        print(
-            f"Score: home {final_event["home_score"]} --- away {final_event["away_score"]}")
-        final_position = self.strategy.position
+#         print("Backtest complete")
+#         print(
+#             f"Score: home {final_event["home_score"]} --- away {final_event["away_score"]}")
+#         final_position = self.strategy.position
 
-        position_value = final_position * payout_per_share
-        final_capital = self.capital + position_value
+#         position_value = final_position * payout_per_share
+#         final_capital = self.capital + position_value
 
-        pnl = final_capital - self.initial_capital
-        print(f"Final Position: {final_position} shares")
-        print(f"Value of Holdings: ${position_value:,.2f}")
-        print(f"Cash Remaining: ${self.capital:,.2f}")
-        print(f"Final Capital (Cash + Holdings): ${final_capital:,.2f}")
-        print("-------------------------")
-        print(f"Total PnL: ${pnl:,.2f}")
-        print(f"Number of Trades: {len(self.trade_log)}")
-        print("-------------------------")
+#         pnl = final_capital - self.initial_capital
+#         print(f"Final Position: {final_position} shares")
+#         print(f"Value of Holdings: ${position_value:,.2f}")
+#         print(f"Cash Remaining: ${self.capital:,.2f}")
+#         print(f"Final Capital (Cash + Holdings): ${final_capital:,.2f}")
+#         print("-------------------------")
+#         print(f"Total PnL: ${pnl:,.2f}")
+#         print(f"Number of Trades: {len(self.trade_log)}")
+#         print("-------------------------")
 
 
-if __name__ == "__main__":
-    # Create and run the backtester
-    backtester = Backtester(
-        game_data_path="Quant_Trading/dataset/example-game.json")
-    backtester.run()
+# if __name__ == "__main__":
+#     # Create and run the backtester
+#     backtester = Backtester(
+#         game_data_path="Quant_Trading/dataset/example-game.json")
+#     backtester.run()
