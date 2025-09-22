@@ -114,21 +114,7 @@ class Strategy:
             if quantity_sell > 0:
                 place_market_order(Side.SELL, Ticker.TEAM_A, quantity_sell)
 
-    def on_trade_update(
-        self, ticker: Ticker, side: Side, quantity: float, price: float
-    ) -> None:
-        """Called whenever two orders match. Could be one of your orders, or two other people's orders.
-        Parameters
-        ----------
-        ticker
-            Ticker of orders that were matched
-        side:
-            Side of orders that were matched
-        quantity
-            Volume traded
-        price
-            Price that trade was executed at
-        """
+    def on_trade_update(self, ticker: Ticker, side: Side, quantity: float, price: float) -> None:
         print(
             f"Python Trade update: {ticker} {side} {quantity} shares @ {price}")
 
@@ -171,7 +157,13 @@ class Strategy:
         capital_remaining
             Amount of capital after fulfilling order
         """
-        pass
+        print(
+            f"{side.name}{quantity} shares @ {price:.2f}. Capital: {capital_remaining:.2f}")
+        if side == side.BUY:
+            self.position += quantity
+        else:
+            self.position -= quantity
+        print(f"new posotion: {self.position} shares")
 
     def on_game_event_update(self,
                              event_type: str,
@@ -216,8 +208,15 @@ class Strategy:
 
         print(f"{event_type} {home_score} - {away_score}")
 
+        if time_seconds < 20 and self.trading_enabled:
+            self.trading_edge = False
+
         if event_type == "END_GAME":
             # IMPORTANT: Highly recommended to call reset_state() when the
             # game ends. See reset_state() for more details.
             self.reset_state()
             return
+        significant_events = {"SCORE", "MISSED",
+                              "FOUL", "TURNOVER", "STEAL", "BLOCK"}
+        if event_type in significant_events:
+            self.updatetrade(home_score, away_score, time_seconds)
