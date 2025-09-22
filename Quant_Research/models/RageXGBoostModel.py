@@ -119,4 +119,4 @@ if __name__ == "__main__":
     train_predict(train_file, test_file, output_file, params=best_params)
 
 
-#Probably the most organised code ever written in mankind
+#Probably the most organised code ever written in mankind, but it doesn't work, maybe i'd fix tomorrow (probably won't, sorry gang)
