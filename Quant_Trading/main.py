@@ -98,14 +98,14 @@ class Strategy:
 
         return win_prob
 
-    def updatetrade(self, home_score: int, away_score: int, time_seconds: float)
-    win_prob = self.win_probability(home_score, away_score, time_seconds)
-    self.our_fair_price = win_prob * 100
+    def updatetrade(self, home_score: int, away_score: int, time_seconds: float):
+        win_prob = self.win_probability(home_score, away_score, time_seconds)
+        self.our_fair_price = win_prob * 100
 
-     buy_threshold = self.market_price + self.trading_edge
-      sell_thresold = self.market_price - self.trading_edge
+        buy_threshold = self.market_price + self.trading_edge
+        sell_thresold = self.market_price - self.trading_edge
 
-       if self.our_fair_price > buy_threshold:
+        if self.our_fair_price > buy_threshold:
             quantity_buy = self.position_size - self.position
             if quantity_buy > 0:
                 place_market_order(Side.BUY, Ticker.TEAM_A, quantity_buy)
