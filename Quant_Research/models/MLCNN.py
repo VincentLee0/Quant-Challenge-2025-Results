@@ -56,7 +56,7 @@ def build_windows(features, end_indces, window):
     return X
 
 n_total = len(train_feats_s)
-val_start_idx = int(n_total)*(1-VAL_RATIO)
+val_start_idx = int(n_total*(1-VAL_RATIO))
 
 end_indices_all = np.arange(n_total)
 train_end_indices = end_indices_all[WINDOW-1:val_start_idx]
@@ -72,7 +72,7 @@ y_val_Y2 = train_targets[val_end_indices, 1]
 
 concat_feats = np.vstack([train_feats_s, test_feats_s])
 test_start_idx = len(train_feats_s)
-test_end_indices = np.arrange(test_start_idx, test_start_idx+len(test_feats_s))
+test_end_indices = np.arange(test_start_idx, test_start_idx+len(test_feats_s))
 X_test_seq = build_windows(concat_feats, test_end_indices, WINDOW)
 
 class SeqDataset(Dataset):
@@ -127,10 +127,10 @@ class CNNRegressor(nn.Module):
     
 class PositionalEncoding(nn.Module):
     def __init__(self, d_model, max_len=10000):
-        super().init__()
+        super().__init__()
         pe = torch.zeros(max_len, d_model)
-        pos = torch.arrange(0, max_len).unsqueeze(1).float()
-        div = torch.exp(torch.arrange(0, d_model, 2).float() * (-np.log(10000.0)/d_model))
+        pos = torch.arange(0, max_len).unsqueeze(1).float()
+        div = torch.exp(torch.arange(0, d_model, 2).float() * (-np.log(10000.0)/d_model))
         pe[:, 0::2] = torch.sin(pos*div)
         pe[:, 1::2] = torch.cos(pos*div)
         self.register_buffer("pe", pe)
@@ -207,7 +207,8 @@ def predict_test(model, loader):
     return np.concatenate(preds).ravel()
 
 opt_cnn = torch.optim.Adam(cnn.parameters(), lr=LR, weight_decay = 1e-5)
-sch_cnn = torch.optim.lr_scheduler.ReduceLROnPlateau(opt_cnn, patience=3, factor=0.5, verbose=False)
+# sch_cnn = torch.optim.lr_scheduler.ReduceLROnPlateau(opt_cnn, patience=3, factor=0.5, verbose=False)
+sch_cnn = torch.optim.lr_scheduler.ReduceLROnPlateau(opt_cnn, patience=3, factor=0.5)
 best_val_r2_cnn = -1e9
 best_cnn_state = None
 
@@ -225,7 +226,8 @@ if best_cnn_state is not None:
     cnn.load_state_dict(best_cnn_state)
 
 opt_tr = torch.optim.Adam(transf.parameters(), lr=LR, weight_decay=1e-5)
-sch_tr = torch.optim.lr_scheduler.ReduceLROnPlateau(opt_tr, patience= 3, factor = 0.5, verbose=False)
+# sch_tr = torch.optim.lr_scheduler.ReduceLROnPlateau(opt_tr, patience= 3, factor = 0.5, verbose=False)
+sch_tr = torch.optim.lr_scheduler.ReduceLROnPlateau(opt_tr, patience= 3, factor = 0.5)
 best_val_r2_tr = -1e9
 best_tr_state = None
 
